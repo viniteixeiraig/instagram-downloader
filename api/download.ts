@@ -21,6 +21,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   const mediaUrl = req.query.url
+  const previewMode = req.query.mode === 'preview'
   if (!isInstagramCdnUrl(mediaUrl)) {
     return res.status(400).json({ error: 'Endereço de mídia inválido.' })
   }
@@ -43,7 +44,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     res.status(200)
     res.setHeader('Content-Type', contentType)
-    res.setHeader('Content-Disposition', 'attachment; filename="instagram-video.mp4"')
+    res.setHeader('Content-Disposition', previewMode ? 'inline; filename="instagram-video.mp4"' : 'attachment; filename="instagram-video.mp4"')
     res.setHeader('Accept-Ranges', 'none')
     const contentLength = upstream.headers.get('content-length')
     if (contentLength && /^\d+$/.test(contentLength)) {
