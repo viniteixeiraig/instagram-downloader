@@ -5,6 +5,7 @@ Aplicação web para preparar downloads de vídeos de publicações públicas do
 ## Stack
 - React + Vite + TypeScript
 - Vercel Functions
+- Apify Instagram Scraper
 - Lucide React
 
 ## Desenvolvimento
@@ -13,10 +14,19 @@ npm install
 npm run dev
 ```
 
-## Deploy
-Importe o repositório na Vercel. O build usa `npm run build` e o output padrão do Vite (`dist`).
+## Configuração da integração
 
-## Extração de mídia
-A interface e a validação de URLs estão implementadas. A rota `/api/resolve` ainda é um adaptador inicial e retorna uma mensagem clara até que um provedor de extração autorizado seja configurado.
+1. Crie uma conta na [Apify](https://console.apify.com/).
+2. Gere um token em **Settings → Integrations → API tokens**.
+3. Na Vercel, abra o projeto **instagram-downloader**.
+4. Acesse **Settings → Environment Variables**.
+5. Crie `APIFY_API_TOKEN` com o token gerado. Marque Production e Preview.
+6. Faça um novo deploy para aplicar a variável.
 
-Não forneça credenciais do Instagram. Não tente acessar publicações privadas nem contornar controles de acesso. Use o sistema somente para conteúdos que você tem direito ou autorização para baixar.
+O backend usa o ator `apify/instagram-scraper` para localizar a mídia e uma rota própria para transferir o MP4. O token fica somente no servidor e nunca é enviado ao navegador.
+
+## Observações
+- O serviço de extração da Apify tem cobrança por uso; confira os limites e preços atuais antes de utilizar.
+- Links temporários de mídia podem expirar; gere um novo download se isso acontecer.
+- Só utilize o sistema para conteúdos que você tem direito ou autorização para baixar.
+- Não forneça credenciais do Instagram. O sistema não tenta acessar publicações privadas nem contornar controles de acesso.
