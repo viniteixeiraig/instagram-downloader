@@ -110,8 +110,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(422).json({ error: 'Essa publicação não contém um vídeo disponível para download.' })
     }
 
+    const encodedMediaUrl = encodeURIComponent(videoUrl)
     return res.status(200).json({
-      downloadUrl: `/api/download?url=${encodeURIComponent(videoUrl)}`,
+      previewUrl: `/api/download?mode=preview&url=${encodedMediaUrl}`,
+      downloadUrl: `/api/download?url=${encodedMediaUrl}`,
       filename: 'instagram-video.mp4',
     })
   } catch (error) {
