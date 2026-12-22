@@ -30,3 +30,7 @@ O backend usa o ator `apify/instagram-scraper` para localizar a mídia e uma rot
 - Links temporários de mídia podem expirar; gere um novo download se isso acontecer.
 - Só utilize o sistema para conteúdos que você tem direito ou autorização para baixar.
 - Não forneça credenciais do Instagram. O sistema não tenta acessar publicações privadas nem contornar controles de acesso.
+
+
+## YouTube
+O seletor de plataforma também permite validar e pré-visualizar vídeos do YouTube pelo player oficial incorporado. Para baixar vídeos enviados pelo próprio usuário, o fluxo direciona ao YouTube Studio, que oferece o download oficial. O projeto não extrai arquivos de vídeos de outros canais nem contorna as restrições de download da plataforma.
