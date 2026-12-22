@@ -88,3 +88,16 @@ footer{padding:22px 0 26px;text-align:center;color:#52525b;font-size:10px;border
 .youtube-download-note small{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.07);color:#92929e;font-size:10px;line-height:1.7}
 @media(max-width:620px){.youtube-preview-card{padding:16px}.youtube-download-note{padding:16px 14px 14px 45px}.youtube-download-note:before{left:13px;top:15px}.youtube-download-note:after{left:20px;top:15px}}
 @media(prefers-reduced-motion:reduce){.platform-switch:before{transition:none}}
+
+
+/* Seletor com três plataformas */
+.platform-switch{grid-template-columns:repeat(3,minmax(0,1fr))}
+.platform-switch:before{width:calc((100% - 20px)/3);transition:transform .28s cubic-bezier(.2,.8,.2,1),background .2s}
+.platform-switch.platform-youtube:before{transform:translateX(calc(100% + 5px));background:linear-gradient(135deg,#fb7185,#e34d67);box-shadow:0 3px 12px rgba(225,77,103,.25),inset 0 1px 0 rgba(255,255,255,.2)}
+.platform-switch.platform-direct:before{transform:translateX(calc(200% + 10px));background:linear-gradient(135deg,#34d399,#0d9488);box-shadow:0 3px 12px rgba(13,148,136,.25),inset 0 1px 0 rgba(255,255,255,.2)}
+.platform-option{gap:6px;font-size:11px}
+.platform-option.active.direct{background:transparent;color:#fff}
+.direct-preview-card{border-color:rgba(52,211,153,.22)}
+.direct-preview-card .preview-kicker{color:#6ee7b7}
+.direct-video-preview{aspect-ratio:16/9;max-height:420px}
+@media(max-width:440px){.platform-option{font-size:10px;gap:4px}.platform-option svg{width:15px;height:15px}}
