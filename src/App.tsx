@@ -112,7 +112,7 @@ export default function App() {
         <p className="subtitle">Escolha a plataforma, cole o link e visualize o conteúdo antes de continuar.</p>
         <form className="download-card" onSubmit={handleSubmit}>
           <label>Escolha a plataforma</label>
-          <div className="platform-switch" role="group" aria-label="Plataforma">
+          <div className={`platform-switch ${platform === 'youtube' ? 'youtube-selected' : ''}`} role="group" aria-label="Plataforma">
             <button type="button" className={`platform-option ${platform === 'instagram' ? 'active instagram' : ''}`} onClick={() => changePlatform('instagram')} aria-pressed={platform === 'instagram'}>
               <Instagram size={17} /> Instagram
             </button>
