@@ -50,8 +50,8 @@ export default function App() {
     if (platform === 'direct') {
       try {
         const directUrl = new URL(url.trim())
-        const host = directUrl.hostname.toLowerCase().replace(/^www\\./, '')
-        if (directUrl.protocol !== 'https:' || ['youtube.com', 'youtu.be', 'instagram.com', 'instagr.am'].includes(host) || !/\\.(mp4|webm|mov|m4v)(?:$|\\?)/i.test(directUrl.href)) {
+        const host = directUrl.hostname.toLowerCase().replace(/^www\./, '')
+        if (directUrl.protocol !== 'https:' || ['youtube.com', 'youtu.be', 'instagram.com', 'instagr.am'].includes(host) || !/\.(mp4|webm|mov|m4v)(?:$|\?)/i.test(directUrl.href)) {
           throw new Error('Cole um link HTTPS direto para um arquivo MP4, WebM ou MOV. Links de páginas de plataformas não são aceitos aqui.')
         }
         setDirectMediaUrl(directUrl.href)
