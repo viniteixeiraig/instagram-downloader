@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ArrowDownToLine, Check, Clipboard, Instagram, Link2, LoaderCircle, ShieldCheck, Sparkles, Video, X, Play, Youtube, ExternalLink } from 'lucide-react'
 
-type Platform = 'instagram' | 'youtube'
+type Platform = 'instagram' | 'youtube' | 'direct'
 type Result = { status: 'idle' | 'error' | 'success'; message: string }
 type Preview = { previewUrl: string; downloadUrl: string; filename: string }
 
@@ -35,16 +35,32 @@ export default function App() {
   const [busy, setBusy] = useState(false)
   const [preview, setPreview] = useState<Preview | null>(null)
   const [youtubeId, setYoutubeId] = useState<string | null>(null)
+  const [directMediaUrl, setDirectMediaUrl] = useState<string | null>(null)
   const [result, setResult] = useState<Result>({ status: 'idle', message: '' })
 
   function changePlatform(next: Platform) {
-    setPlatform(next); setUrl(''); setPreview(null); setYoutubeId(null)
+    setPlatform(next); setUrl(''); setPreview(null); setYoutubeId(null); setDirectMediaUrl(null)
     setResult({ status: 'idle', message: '' })
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setPreview(null); setYoutubeId(null); setResult({ status: 'idle', message: '' })
+    setPreview(null); setYoutubeId(null); setDirectMediaUrl(null); setResult({ status: 'idle', message: '' })
+
+    if (platform === 'direct') {
+      try {
+        const directUrl = new URL(url.trim())
+        const host = directUrl.hostname.toLowerCase().replace(/^www\\./, '')
+        if (directUrl.protocol !== 'https:' || ['youtube.com', 'youtu.be', 'instagram.com', 'instagr.am'].includes(host) || !/\\.(mp4|webm|mov|m4v)(?:$|\\?)/i.test(directUrl.href)) {
+          throw new Error('Cole um link HTTPS direto para um arquivo MP4, WebM ou MOV. Links de páginas de plataformas não são aceitos aqui.')
+        }
+        setDirectMediaUrl(directUrl.href)
+        setResult({ status: 'success', message: 'Arquivo de vídeo localizado. Confira a prévia abaixo.' })
+      } catch (error) {
+        setResult({ status: 'error', message: error instanceof Error ? error.message : 'Link direto inválido.' })
+      }
+      return
+    }
 
     if (platform === 'youtube') {
       const id = getYouTubeVideoId(url)
@@ -83,7 +99,7 @@ export default function App() {
   async function pasteLink() {
     try {
       const text = await navigator.clipboard.readText()
-      setUrl(text); setPreview(null); setYoutubeId(null); setResult({ status: 'idle', message: '' })
+      setUrl(text); setPreview(null); setYoutubeId(null); setDirectMediaUrl(null); setResult({ status: 'idle', message: '' })
     } catch {
       setResult({ status: 'error', message: 'Não foi possível acessar a área de transferência. Cole o link manualmente.' })
     }
@@ -112,19 +128,22 @@ export default function App() {
         <p className="subtitle">Escolha a plataforma, cole o link e visualize o conteúdo antes de continuar.</p>
         <form className="download-card" onSubmit={handleSubmit}>
           <label>Escolha a plataforma</label>
-          <div className={`platform-switch ${platform === 'youtube' ? 'youtube-selected' : ''}`} role="group" aria-label="Plataforma">
+          <div className={`platform-switch platform-${platform}`} role="group" aria-label="Plataforma">
             <button type="button" className={`platform-option ${platform === 'instagram' ? 'active instagram' : ''}`} onClick={() => changePlatform('instagram')} aria-pressed={platform === 'instagram'}>
               <Instagram size={17} /> Instagram
             </button>
             <button type="button" className={`platform-option ${platform === 'youtube' ? 'active youtube' : ''}`} onClick={() => changePlatform('youtube')} aria-pressed={platform === 'youtube'}>
               <Youtube size={18} /> YouTube
             </button>
+            <button type="button" className={`platform-option ${platform === 'direct' ? 'active direct' : ''}`} onClick={() => changePlatform('direct')} aria-pressed={platform === 'direct'}>
+              <Link2 size={17} /> Link direto
+            </button>
           </div>
-          <label htmlFor="media-url">{platform === 'instagram' ? 'Link da publicação' : 'Link do vídeo'}</label>
+          <label htmlFor="media-url">{platform === 'instagram' ? 'Link da publicação' : platform === 'youtube' ? 'Link do vídeo' : 'Link direto do arquivo'}</label>
           <div className="input-wrap">
             <Link2 size={18} className="input-icon" />
-            <input id="media-url" type="url" placeholder={platform === 'instagram' ? 'https://www.instagram.com/reel/...' : 'https://www.youtube.com/watch?v=...'} value={url}
-              onChange={(event) => { setUrl(event.target.value); setPreview(null); setYoutubeId(null); setResult({ status: 'idle', message: '' }) }} autoComplete="url" required />
+            <input id="media-url" type="url" placeholder={platform === 'instagram' ? 'https://www.instagram.com/reel/...' : platform === 'youtube' ? 'https://www.youtube.com/watch?v=...' : 'https://site.com/video.mp4'} value={url}
+              onChange={(event) => { setUrl(event.target.value); setPreview(null); setYoutubeId(null); setDirectMediaUrl(null); setResult({ status: 'idle', message: '' }) }} autoComplete="url" required />
             <button className="paste-button" type="button" onClick={pasteLink}><Clipboard size={15} /> <span>Colar</span></button>
           </div>
           <button className="submit-button" type="submit" disabled={busy || !url.trim()}>
@@ -146,6 +165,16 @@ export default function App() {
           <p className="preview-hint">Assista antes. Se estiver tudo certo, clique para salvar o MP4.</p>
         </section>}
 
+        {directMediaUrl && platform === 'direct' && <section className="preview-card direct-preview-card" aria-label="Prévia do arquivo de vídeo">
+          <div className="preview-heading">
+            <div><span className="preview-kicker">ARQUIVO DE VÍDEO</span><h2>Confira seu vídeo</h2></div>
+            <span className="preview-ready"><Check size={13} /> Link direto</span>
+          </div>
+          <video className="video-preview direct-video-preview" src={directMediaUrl} controls playsInline preload="metadata">Seu navegador não conseguiu reproduzir este arquivo.</video>
+          <button className="submit-button preview-download" type="button" onClick={() => window.open(directMediaUrl, '_blank', 'noopener,noreferrer')}><ArrowDownToLine size={19} /> Abrir arquivo para baixar</button>
+          <p className="preview-hint">O arquivo é aberto na origem. Se aparecer no player do navegador, use o menu do player para salvar.</p>
+        </section>}
+
         {youtubeId && platform === 'youtube' && <section className="preview-card youtube-preview-card" aria-label="Prévia do vídeo do YouTube">
           <div className="preview-heading">
             <div><span className="preview-kicker">PRÉ-VISUALIZAÇÃO DO YOUTUBE</span><h2>Confira seu vídeo</h2></div>
@@ -157,15 +186,15 @@ export default function App() {
               referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
           </div>
           <div className="youtube-download-note">
-            <strong>Para baixar vídeos do seu próprio canal</strong>
-            <p>O YouTube disponibiliza o download dos vídeos que você enviou pelo YouTube Studio. Abra seu conteúdo, clique nos três pontinhos e escolha “Fazer download”.</p>
+            <strong>Prévia de vídeos do YouTube</strong>
+            <p>Para baixar vídeos que você publicou, use o YouTube Studio. Para outros conteúdos, utilize os recursos de download disponibilizados pelo próprio titular ou pela plataforma.</p>
             <a className="studio-link" href="https://studio.youtube.com/" target="_blank" rel="noreferrer">Abrir YouTube Studio <ExternalLink size={15} /></a>
-            <small>O YouTube não oferece download direto de vídeos de outros canais por esse fluxo. Para conteúdos de terceiros, use as opções oficiais da plataforma ou obtenha autorização do titular.</small>
+            <small>Este modo exibe a prévia oficial. O MediaDown não extrai arquivos diretamente de páginas do YouTube.</small>
           </div>
         </section>}
 
         <div className="feature-row">
-          <div className="feature"><span className="feature-icon"><Video size={18} /></span><span><strong>Instagram e YouTube</strong><small>Escolha a plataforma</small></span></div>
+          <div className="feature"><span className="feature-icon"><Video size={18} /></span><span><strong>3 tipos de link</strong><small>Instagram, YouTube e arquivo direto</small></span></div>
           <div className="feature"><span className="feature-icon"><Play size={18} /></span><span><strong>Pré-visualização</strong><small>Confira antes</small></span></div>
           <div className="feature"><span className="feature-icon"><ShieldCheck size={18} /></span><span><strong>Sem login</strong><small>Sem credenciais no site</small></span></div>
         </div>
